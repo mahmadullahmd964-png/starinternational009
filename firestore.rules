@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function signed() { return request.auth != null; }
+    function admin() { return signed() && me().role == 'admin'; }
+    function staff() { return signed() && me().role in ['admin', 'teacher']; }
+    function own(p) { return signed() && me().phone == p; }
+
+    match /users/{u} {
+      allow read: if signed() && (request.auth.uid == u || admin());
+      allow write: if admin();
+    }
+    match /classes/{c} { allow read: if signed(); allow write: if admin(); }
+    match /students/{p} {
+      allow read: if staff() || own(p);
+      allow create, delete: if admin();
+      allow update: if admin() || (own(p) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photoUrl']));
+      match /payments/{x} { allow read: if staff() || own(p); allow write: if admin(); }
+    }
+    match /teachers/{p} {
+      allow read: if staff() || own(p);
+      allow write: if admin();
+      match /salaries/{x} { allow read, write: if admin(); }
+    }
+    match /notices/{n} { allow read: if signed(); allow write: if staff(); }
+    match /results/{r} {
+      allow read: if staff() || (signed() && resource.data.studentPhone == me().phone);
+      allow write: if staff();
+    }
+    match /paymentRequests/{id} {
+      allow read: if admin() || (signed() && resource.data.customerUid == request.auth.uid);
+      allow create: if signed() && me().role == 'student'
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.studentPhone == me().phone
+        && request.resource.data.status == 'PENDING'
+        && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow update: if admin();
+      allow delete: if false;
+    }
+    match /settings/{s} { allow read: if signed(); allow write: if admin(); }
+  }
+}

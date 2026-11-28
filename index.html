@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Star International Academy</title><link rel="icon" href="logo.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1f5c"><link rel="apple-touch-icon" href="logo.png">
+<style>
+:root{--n:#0b1f5c;--g:#f2a900;--bg:#f4f6fb;--c:#fff;--t:#1a1a2e}
+@media(prefers-color-scheme:dark){:root{--bg:#10142a;--c:#1b2142;--t:#eef}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{position:sticky;top:0;background:var(--n);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;z-index:5}
+header button{background:none;border:0;color:#fff;font-size:18px;min-width:44px;cursor:pointer}header .gold{background:var(--g);color:var(--n);border-radius:8px;font-weight:700;font-size:15px;padding:6px 12px}
+main{max-width:640px;margin:auto;padding:14px 14px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid #8884;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 2px;color:var(--t);font-size:20px;cursor:pointer}nav small{display:block;font-size:11px}nav .on{color:var(--n);font-weight:700;border-top:3px solid var(--g)}
+@media(prefers-color-scheme:dark){nav .on{color:var(--g)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:var(--c);border-radius:12px;padding:14px;margin:8px 0;box-shadow:0 1px 4px #0002;cursor:pointer}
+.grid .card{background:var(--n);color:#fff;text-align:center;padding:30px 8px;margin:0}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0}label{display:block;margin:8px 0;font-size:14px}
+input,select,textarea{width:100%;padding:11px;margin-top:4px;border:1px solid #8886;border-radius:8px;font:inherit;background:var(--c);color:var(--t)}
+.btn{display:block;width:100%;text-align:center;background:var(--n);color:#fff;border:0;border-radius:10px;padding:13px;margin:10px 0;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.login,.splash{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;max-width:420px;margin:auto;text-align:center}
+.splash h2,.login h2{color:var(--n);margin:10px 0 4px;font-size:20px}@media(prefers-color-scheme:dark){.splash h2,.login h2{color:#fff}}
+.login label{width:100%;text-align:left}.err{color:#d00;min-height:1em}
+.av{display:flex;margin:10px auto;width:110px;height:110px;border-radius:50%;background:#f2a9004d;align-items:center;justify-content:center;font-size:50px;overflow:hidden;cursor:pointer}.av img{width:100%;height:100%;object-fit:cover}
+.pop{position:fixed;inset:0;background:#0006;z-index:9}.pop div{background:var(--c);width:200px;margin:50px 10px;border-radius:10px;overflow:hidden}.pop button{display:block;width:100%;padding:14px;border:0;background:none;color:var(--t);text-align:left;font-size:16px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;max-width:90%}
+.tb{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-bottom:1px solid #8884;text-align:left;white-space:nowrap}td button{font-size:12px;margin:2px 0;padding:5px 8px}.b{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;font-weight:700}.PENDING{background:#e69500}.PAID{background:#1a8a3a}.REJECTED{background:#c0392b}
+</style></head><body>
+<div id="app"><div class="splash"><img src="logo.png" width="200" alt="Logo"><h2>STAR INTERNATIONAL ACADEMY</h2><b style="color:var(--g)">Created by MAHMADULLAH</b></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,query,where,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={apiKey:"AIzaSyCyRlxijQ6HTCIB6sRJyX6WAFV21ASAJrY",authDomain:"star-international-academy.firebaseapp.com",projectId:"star-international-academy",storageBucket:"star-international-academy.firebasestorage.app",messagingSenderId:"1041199592298",appId:"1:1041199592298:web:bd07607de8911c387b2b13"};
+const fb=initializeApp(cfg),auth=getAuth(fb),db=getFirestore(fb);
+const DEF=["Nursery","UKG","Junior KG","Senior KG","One","Two","Three","Four","Five"];
+const $=s=>document.querySelector(s),e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const v=id=>$("#"+id).value.trim(),main=()=>$("#main"),q=(c,...w)=>query(collection(db,c),...w);
+const list=async r=>(await getDocs(r)).docs.map(d=>({id:d.id,...d.data()}));
+const em=i=>i.includes("@")?i.trim():i.replace(/\D/g,"")+"@star-academy.app";
+const field=(id,l,t="text")=>`<label>${l}<input id="${id}" type="${t}"></label>`;
+const sel=(id,l,o,on="")=>`<label>${l}<select id="${id}" ${on}><option value="">Select</option>${o.map(x=>{x=Array.isArray(x)?x:[x,x];return`<option value="${e(x[0])}">${e(x[1])}</option>`}).join("")}</select></label>`;
+const info=(d,k)=>k.map(([l,f])=>`<div class="row"><span>${l}</span><b>${e(d[f])}</b></div>`).join("");
+let me,tab=0,stack=[];
+const tabs={admin:[["Dashboard","🏠","dash"],["Add User","➕","adduser"],["Notices","🔔","notices"],["Results","📝","resultsPub"],["Contact","📞","contact"]],
+teacher:[["Profile","👤","profile"],["Notices","🔔","notices"],["Results","📝","resultsPub"],["Contact","📞","contact"]],
+student:[["Profile","👤","profile"],["Results","📝","resultsView"],["Pay Fees","💳","payfees"],["Notices","🔔","notices"],["Contact","📞","contact"]]};
+function toast(m){const t=document.createElement("div");t.id="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2800)}
+const run=async(f,ok)=>{try{await f();toast(ok)}catch(x){toast(x.message)}};
+function shell(){const t=tabs[me.role],top=stack.length?stack.at(-1):[t[tab][2]],a=me.role=="admin";
+$("#app").innerHTML=`<header>${stack.length?`<button onclick="back()">←</button>`:a?`<button onclick="menu()">⋮</button>`:"<span></span>"}<b>Star Academy</b>${!stack.length&&a?`<button class="gold" onclick="go('add')">ADD</button>`:`<button onclick="logout()" style="font-size:14px">Logout</button>`}</header><main id="main"></main>${stack.length?"":`<nav>${t.map((x,i)=>`<button class="${i==tab?"on":""}" onclick="setTab(${i})">${x[1]}<small>${x[0]}</small></button>`).join("")}</nav>`}`;views[top[0]](top[1])}
+Object.assign(window,{go:(v,a)=>{stack.push([v,a]);shell()},back:()=>{stack.pop();shell()},setTab:i=>{tab=i;stack=[];shell()},logout:()=>signOut(auth),
+menu:()=>{const p=document.createElement("div");p.className="pop";p.innerHTML=`<div><button onclick="go('teachers')">Teachers</button><button onclick="go('contact')">Contact</button><button onclick="go('upi')">UPI Payment Settings</button><button onclick="go('payreqs')">Payment Requests</button><button onclick="logout()">Logout</button></div>`;p.onclick=()=>p.remove();document.body.append(p)}});
+async function pays(path,add,title){const r=await list(query(collection(db,path),orderBy("ts","desc")));return`<h3>${title}</h3>`+(add?field("pm","Month (e.g. January 2026)")+field("pa","Amount","number")+`<button class="btn" onclick="addPay('${path}')">Save record</button>`:"")+(r.map(x=>`<div class="card row"><span>${e(x.month)}</span><b>${e(x.amount)}</b></div>`).join("")||"<p>No records yet</p>")}
+const views={
+async dash(){let c=await list(q("classes",orderBy("order")));if(!c.length){await Promise.all(DEF.map((n,i)=>setDoc(doc(db,"classes",n),{name:n,order:i})));c=DEF.map(name=>({name}))}
+main().innerHTML=`<div class="grid">${c.map(x=>`<div class="card" onclick="go('cls','${encodeURIComponent(x.name)}')"><b>${e(x.name).toUpperCase()}</b></div>`).join("")}</div>`},
+async cls(a){const n=decodeURIComponent(a),s=await list(q("students",where("className","==",n)));main().innerHTML=`<h3>${e(n)}</h3>`+(s.map(x=>`<div class="card" onclick="go('stu','${x.id}')"><b>${e(x.name)}</b><br>Guardian: ${e(x.guardian)} • ${e(x.phone)}</div>`).join("")||"<p>No students yet</p>")},
+async stu(p){const d=(await getDoc(doc(db,"students",p))).data()||{};main().innerHTML=info(d,[["Name","name"],["Guardian","guardian"],["Phone","phone"],["Class","className"],["Monthly fees","monthlyFees"]])+await pays(`students/${p}/payments`,1,"Monthly fee payments")},
+async teachers(){const t=await list(q("teachers"));main().innerHTML="<h3>Teachers</h3>"+(t.map(x=>`<div class="card" onclick="go('tea','${x.id}')"><b>${e(x.name)}</b><br>${e(x.phone)}</div>`).join("")||"<p>No teachers yet</p>")},
+async tea(p){const d=(await getDoc(doc(db,"teachers",p))).data()||{};main().innerHTML=info(d,[["Name","name"],["Mobile","phone"],["Monthly salary","salary"]])+await pays(`teachers/${p}/salaries`,1,"Salary payment report")},
+add(){main().innerHTML=`<button class="btn" onclick="go('addStu')">ADD STUDENT</button><button class="btn" onclick="go('addTea')">ADD TEACHER</button><button class="btn" onclick="go('addCls')">ADD CLASSES</button>`},
+async addStu(){const c=await list(q("classes",orderBy("order")));main().innerHTML="<h3>Add student</h3>"+field("n","Student name")+field("g","Guardian name")+field("p","Phone number","tel")+sel("c","Class",c.map(x=>x.name))+field("f","Monthly fees","number")+`<button class="btn" onclick="saveStu()">ADD STUDENT</button>`},
+addTea(){main().innerHTML="<h3>Add teacher</h3>"+field("n","Teacher name")+field("p","Mobile no","tel")+field("s","Monthly salary","number")+`<button class="btn" onclick="saveTea()">ADD TEACHER</button>`},
+addCls(){main().innerHTML="<h3>Add class</h3>"+field("n","Class name (e.g. Six)")+`<button class="btn" onclick="saveCls()">ADD CLASS</button>`},
+adduser(){main().innerHTML="<h3>Create login (phone + password, no OTP)</h3>"+sel("t","Type",["Student","Teacher"])+field("n","Name")+field("p","Mobile no","tel")+field("w","Password (min 6 characters)","password")+`<button class="btn" onclick="mkUser()">CREATE USER</button>`},
+async notices(){const n=await list(q("notices",orderBy("ts","desc")));main().innerHTML=(me.role!="student"?`<h3>Publish notice</h3>`+field("nt","Title (dues, exams...)")+`<label>Details<textarea id="nb" rows="3"></textarea></label><button class="btn" onclick="pubNotice()">Publish</button><hr>`:"")+(n.map(x=>`<div class="card"><b>${e(x.title)}</b><p>${e(x.body)}</p><small>${new Date(x.ts).toLocaleDateString()} • ${e(x.by)}</small></div>`).join("")||"<p>No notices yet</p>")},
+async resultsPub(){const c=await list(q("classes",orderBy("order")));main().innerHTML="<h3>Publish result</h3>"+sel("rc","Class",c.map(x=>x.name),'onchange="loadStu()"')+sel("rs","Student",[])+field("rt","Test name")+field("rd","Description")+field("rj","Subject")+field("rm","Marks obtained","number")+field("rtt","Total marks","number")+`<button class="btn" onclick="pubRes()">Publish</button>`},
+async resultsView(){const r=(await list(q("results",where("studentPhone","==",me.phone)))).sort((a,b)=>b.ts-a.ts);main().innerHTML="<h3>My results</h3>"+(r.map(x=>`<div class="card"><b>${e(x.test)}</b><br>${e(x.subject)} — ${e(x.description)}<br><b>Marks: ${e(x.marks)} / ${e(x.total)}</b></div>`).join("")||"<p>No results published yet</p>")},
+async contact(){const d=(await getDoc(doc(db,"settings","contact"))).data()||{},w=(d.whatsapp||"").replace(/\D/g,"");
+if(me.role=="admin"){main().innerHTML="<h3>Contact details</h3>"+field("cw","WhatsApp no","tel")+field("cm","Mobile no","tel")+field("cg","Gmail","email")+field("cl","Google Map link")+`<button class="btn" onclick="saveContact()">Save</button>`;$("#cw").value=d.whatsapp||"";$("#cm").value=d.mobile||"";$("#cg").value=d.gmail||"";$("#cl").value=d.map||""}
+else main().innerHTML=`<h3>Contact School</h3><a class="btn" target="_blank" href="https://wa.me/${w}">WhatsApp: ${e(d.whatsapp)}</a><a class="btn" href="tel:${e(d.mobile)}">Call: ${e(d.mobile)}</a><a class="btn" href="mailto:${e(d.gmail)}">Email: ${e(d.gmail)}</a><a class="btn" target="_blank" href="${/^https?:/.test(d.map||"")?e(d.map):"#"}">Open in Google Maps</a>`},
+async upi(){const d=(await getDoc(doc(db,"settings","upiPayment"))).data()||{};
+main().innerHTML="<h3>UPI Payment Settings</h3>"+field("ui","UPI ID (e.g. school@upi)")+field("up","Payee name")+sel("ue","UPI payments",[["1","Enabled"],["0","Disabled"]])+`<label>Payment instructions<textarea id="uin" rows="3"></textarea></label><button class="btn" onclick="saveUpi()">Save</button>`;
+$("#ui").value=d.upiId||"";$("#up").value=d.payeeName||"";$("#ue").value=d.enabled?"1":"0";$("#uin").value=d.instructions||""},
+async payfees(){const uid=auth.currentUser.uid,[sd,ud,h]=await Promise.all([getDoc(doc(db,"students",me.phone)),getDoc(doc(db,"settings","upiPayment")),list(q("paymentRequests",where("customerUid","==",uid)))]);
+const d=sd.data()||{},c=ud.data()||{},ok=c.enabled&&c.upiId;h.sort((a,b)=>b.createdAt-a.createdAt);
+main().innerHTML="<h3>Pay Fees</h3>"+info(d,[["Student","name"],["Class","className"],["Monthly fee","monthlyFees"]])+(ok?field("pyam","Payment amount (INR)","number")+(c.instructions?`<p><small>${e(c.instructions)}</small></p>`:"")+`<button class="btn" onclick="payNow()">Pay Now</button><p id="pyn"></p><p><small>If your UPI app declines the payment, pay manually to <b>${e(c.upiId)}</b> and write the Order ID from the history below in the note. The school will confirm it.</small></p>`:"<p><b>UPI payments are not available right now. Please contact the school.</b></p>")+`<h3>Payment history</h3><p><small>PENDING = not yet confirmed by the school. Only PAID is confirmed.</small></p>`+(h.map(x=>`<div class="card row"><span>${e(x.amount)}<br><small>${e(x.orderId)} • ${new Date(x.createdAt).toLocaleDateString()}</small></span><span class="b ${e(x.status)}">${e(x.status)}</span></div>`).join("")||"<p>No payment requests yet</p>");
+if(ok)$("#pyam").value=d.monthlyFees||""},
+async payreqs(){const r=await list(q("paymentRequests",orderBy("createdAt","desc"))),n=t=>r.filter(x=>x.status==t).length;
+main().innerHTML=`<h3>Payment Requests</h3><div class="row"><span>Total <b>${r.length}</b></span><span>Pending <b>${n("PENDING")}</b></span><span>Paid <b>${n("PAID")}</b></span><span>Rejected <b>${n("REJECTED")}</b></span></div><p><small>Mark as Paid only after you see the money in your bank account.</small></p><div class="tb"><table><tr><th>Student</th><th>Phone</th><th>Amount</th><th>Order ID</th><th>Date</th><th>Status</th><th></th></tr>${r.map(x=>`<tr><td>${e(x.studentName)}</td><td>${e(x.studentPhone)}</td><td>${e(x.amount)}</td><td>${e(x.orderId)}</td><td>${new Date(x.createdAt).toLocaleDateString()}</td><td><span class="b ${e(x.status)}">${e(x.status)}</span></td><td>${x.status=="PENDING"?`<button onclick="setPay('${x.id}','PAID')">Mark as Paid</button> <button onclick="setPay('${x.id}','REJECTED')">Reject</button>`:""}</td></tr>`).join("")||"<tr><td colspan=7>No payment requests yet</td></tr>"}</table></div>`},
+async profile(){if(me.role=="teacher"){const d=(await getDoc(doc(db,"teachers",me.phone))).data()||{};main().innerHTML=`<div class="av">👤</div>`+info(d,[["Name","name"],["Mobile","phone"]])+"<p>You can publish notices and results.</p>";return}
+const d=(await getDoc(doc(db,"students",me.phone))).data()||{};
+main().innerHTML=`<div class="av">👤</div>`+info(d,[["Name","name"],["Class","className"],["Guardian","guardian"],["Monthly fees","monthlyFees"]])+await pays(`students/${me.phone}/payments`,0,"Fee payment record")}};
+Object.assign(window,{
+addPay:p=>run(async()=>{await addDoc(collection(db,p),{month:v("pm"),amount:Number(v("pa")||0),ts:Date.now()});shell()},"Saved"),
+saveStu:()=>run(async()=>{const p=v("p").replace(/\D/g,"");if(!v("n")||!p||!v("c"))throw Error("Fill name, phone and class");await setDoc(doc(db,"students",p),{name:v("n"),guardian:v("g"),phone:p,className:v("c"),monthlyFees:v("f"),photoUrl:""});back()},"Student added"),
+saveTea:()=>run(async()=>{const p=v("p").replace(/\D/g,"");if(!v("n")||!p)throw Error("Fill name and mobile");await setDoc(doc(db,"teachers",p),{name:v("n"),phone:p,salary:v("s")});back()},"Teacher added"),
+saveCls:()=>run(async()=>{const n=v("n").replace(/['"<>&]/g,"");if(!n)throw Error("Enter class name");await setDoc(doc(db,"classes",n),{name:n,order:Date.now()});back()},"Class added"),
+mkUser:()=>run(async()=>{const p=v("p").replace(/\D/g,""),t=v("t"),pw=$("#w").value;if(!t||!p)throw Error("Select type and enter mobile");if(pw.length<6)throw Error("Password needs at least 6 characters");
+if(!(await getDoc(doc(db,t=="Student"?"students":"teachers",p))).exists())throw Error("First add this "+t+" with the ADD button");
+const a2=getAuth(initializeApp(cfg,"s"+Date.now())),uid=(await createUserWithEmailAndPassword(a2,em(p),pw)).user.uid;await signOut(a2);
+await setDoc(doc(db,"users",uid),{role:t.toLowerCase(),phone:p,name:v("n")});shell()},"User created"),
+pubNotice:()=>run(async()=>{if(!v("nt"))throw Error("Enter a title");await addDoc(collection(db,"notices"),{title:v("nt"),body:v("nb"),by:me.role=="admin"?"Admin":me.name||"Teacher",ts:Date.now()});shell()},"Notice published"),
+loadStu:async()=>{const s=await list(q("students",where("className","==",v("rc"))));$("#rs").innerHTML=`<option value="">Select</option>`+s.map(x=>`<option value="${x.id}">${e(x.name)} (${x.id})</option>`).join("")},
+pubRes:()=>run(async()=>{if(!v("rs"))throw Error("Select class and student");await addDoc(collection(db,"results"),{className:v("rc"),studentPhone:v("rs"),studentName:$("#rs").selectedOptions[0].text,test:v("rt"),description:v("rd"),subject:v("rj"),marks:v("rm"),total:v("rtt"),ts:Date.now()});shell()},"Result published"),
+saveContact:()=>run(()=>setDoc(doc(db,"settings","contact"),{whatsapp:v("cw"),mobile:v("cm"),gmail:v("cg"),map:v("cl")}),"Contact saved"),
+saveUpi:()=>run(async()=>{const i=v("ui");if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(i))throw Error("Enter a valid UPI ID like name@bank");if(!v("up"))throw Error("Enter payee name");await setDoc(doc(db,"settings","upiPayment"),{upiId:i,payeeName:v("up"),enabled:v("ue")=="1",instructions:v("uin")});shell()},"UPI settings saved"),
+payNow:()=>run(async()=>{const a=Math.round(Number(v("pyam"))*100)/100;if(!(a>0))throw Error("Enter a valid amount");
+const c=(await getDoc(doc(db,"settings","upiPayment"))).data()||{};if(!c.enabled||!c.upiId)throw Error("UPI payments are disabled");
+const sd=(await getDoc(doc(db,"students",me.phone))).data()||{},orderId="STAR"+Date.now()+Math.floor(Math.random()*1000);
+await addDoc(collection(db,"paymentRequests"),{customerUid:auth.currentUser.uid,studentPhone:me.phone,studentName:sd.name||me.name||"",amount:a,orderId,upiTransactionReference:"",status:"PENDING",createdAt:Date.now()});
+const url="upi://pay?"+new URLSearchParams({pa:c.upiId,pn:c.payeeName||"Star International Academy",am:a.toFixed(2),cu:"INR",tn:"School Fee "+orderId}).toString().replace(/\+/g,"%20");
+let left=false;const f=()=>{if(document.hidden)left=true;else if(left){document.removeEventListener("visibilitychange",f);shell()}};document.addEventListener("visibilitychange",f);
+location.href=url;
+setTimeout(()=>{if(!left&&$("#pyn"))$("#pyn").innerHTML=`No UPI app opened? Use a phone with a UPI app, or pay manually to <b>${e(c.upiId)}</b> (amount ${a.toFixed(2)}, note ${e(orderId)}). Your request stays PENDING until the school confirms.`},3000)},"Request saved as PENDING"),
+setPay:(id,t)=>run(async()=>{let r="";if(t=="PAID"){if(!confirm("Confirm: you have verified that the money has arrived in the bank account?"))throw Error("Cancelled");r=prompt("UPI transaction reference (optional)")||""}else if(!confirm("Reject this payment?"))throw Error("Cancelled");
+await updateDoc(doc(db,"paymentRequests",id),{status:t,upiTransactionReference:r,reviewedAt:Date.now()});shell()},"Status updated"),
+doLogin:async()=>{$("#lb").disabled=true;try{await signInWithEmailAndPassword(auth,em(v("li")),$("#lp").value)}catch{loginView("Wrong phone/Gmail or password")}}});
+function loginView(err=""){$("#app").innerHTML=`<div class="login"><img src="logo.png" width="120" alt="Logo"><h2>STAR INTERNATIONAL ACADEMY</h2>`+field("li","Gmail (admin) / Phone number")+field("lp","Password","password")+`<p class="err">${e(err)}</p><button class="btn" id="lb" onclick="doLogin()">LOGIN</button><small>Accounts are created by the school admin only.</small></div>`}
+const splash=new Promise(r=>setTimeout(r,2200));
+onAuthStateChanged(auth,async u=>{await splash;if(!u){me=null;return loginView()}
+const s=await getDoc(doc(db,"users",u.uid));if(!s.exists()){await signOut(auth);return loginView("Account not set up. Contact the school.")}
+me=s.data();tab=0;stack=[];shell()});
+</script></body></html>
